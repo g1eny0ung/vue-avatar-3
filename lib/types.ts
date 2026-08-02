@@ -1,3 +1,3 @@
-import type { ImgHTMLAttributes } from 'vue-demi'
+import type { ImgHTMLAttributes } from 'vue'
 
 export type ImageOptions = ImgHTMLAttributes

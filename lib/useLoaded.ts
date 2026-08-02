@@ -1,5 +1,5 @@
-import { ref, watchEffect } from 'vue-demi'
-import type { Ref } from 'vue-demi'
+import { ref, watchEffect } from 'vue'
+import type { Ref } from 'vue'
 import type { ImageOptions } from './types'
 
 function useLoaded(options: Ref<ImageOptions>) {

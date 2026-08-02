@@ -24,9 +24,6 @@ export default defineConfig({
       },
     },
   },
-  optimizeDeps: {
-    exclude: ['vue-demi'],
-  },
   test: {
     globals: true,
     environment: 'happy-dom',

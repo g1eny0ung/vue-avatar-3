@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue-demi'
+import { computed } from 'vue'
 import type { ImageOptions } from './types'
 import useLoaded from './useLoaded'
 import { stringAvatar, pickTextColorBasedOnBgColorSimple } from './utils'
@@ -21,7 +21,7 @@ const props = withDefaults(
   {
     variant: 'circular',
     fallback: true,
-  }
+  },
 )
 
 const useLoadedOptions = computed(() => ({
@@ -33,10 +33,10 @@ const useLoadedOptions = computed(() => ({
 
 const { loading, loaded } = useLoaded(useLoadedOptions)
 const showStringAvatar = computed(
-  () => !loading.value && !loaded.value && props.fallback && props.name
+  () => !loading.value && !loaded.value && props.fallback && props.name,
 )
 const stringAvatarComputed = computed(() =>
-  props.name ? stringAvatar(props.name) : undefined
+  props.name ? stringAvatar(props.name) : undefined,
 )
 
 const defaultSize = '40px'
@@ -45,7 +45,7 @@ const size = computed(() =>
     ? typeof props.size === 'string'
       ? props.size
       : `${props.size}px`
-    : defaultSize
+    : defaultSize,
 )
 </script>
 
@@ -65,18 +65,18 @@ const size = computed(() =>
       color: bgColor
         ? pickTextColorBasedOnBgColorSimple(bgColor)
         : showStringAvatar
-        ? stringAvatarComputed?.textColor
-        : undefined,
+          ? stringAvatarComputed?.textColor
+          : undefined,
       borderRadius:
         variant === 'circular'
           ? '50%'
           : variant === 'rounded'
-          ? round
-            ? typeof round === 'string'
-              ? round
-              : `${round}px`
-            : '8px'
-          : undefined,
+            ? round
+              ? typeof round === 'string'
+                ? round
+                : `${round}px`
+              : '8px'
+            : undefined,
       overflow: 'hidden',
       userSelect: 'none',
     }"
