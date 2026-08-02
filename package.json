@@ -1,6 +1,7 @@
 {
   "name": "vue-avatar-3",
   "version": "0.3.1",
+  "type": "module",
   "description": "A useful avatar component for Vue 3, with support for letter avatars.",
   "repository": {
     "type": "git",
@@ -10,12 +11,15 @@
     "dist"
   ],
   "types": "./dist/main.d.ts",
-  "main": "./dist/vue-avatar-3.umd.js",
-  "module": "./dist/vue-avatar-3.es.js",
+  "main": "./dist/vue-avatar-3.cjs",
+  "module": "./dist/vue-avatar-3.js",
+  "unpkg": "./dist/vue-avatar-3.umd.js",
+  "jsdelivr": "./dist/vue-avatar-3.umd.js",
   "exports": {
     ".": {
-      "import": "./dist/vue-avatar-3.es.js",
-      "require": "./dist/vue-avatar-3.umd.js"
+      "types": "./dist/main.d.ts",
+      "import": "./dist/vue-avatar-3.js",
+      "require": "./dist/vue-avatar-3.cjs"
     }
   },
   "scripts": {

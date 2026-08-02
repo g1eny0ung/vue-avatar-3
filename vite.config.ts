@@ -1,4 +1,4 @@
-/// <reference types="vitest" />
+/// <reference types="vitest/config" />
 import { resolve } from 'path'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
@@ -9,7 +9,13 @@ export default defineConfig({
     lib: {
       entry: resolve(import.meta.dirname, 'lib/main.ts'),
       name: 'VueAvatar3',
-      fileName: (format) => `vue-avatar-3.${format}.js`,
+      formats: ['es', 'cjs', 'umd'],
+      fileName: (format) =>
+        format === 'es'
+          ? 'vue-avatar-3.js'
+          : format === 'cjs'
+            ? 'vue-avatar-3.cjs'
+            : 'vue-avatar-3.umd.js',
     },
     rollupOptions: {
       // make sure to externalize deps that shouldn't be bundled
