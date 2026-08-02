@@ -4,7 +4,8 @@
     "noEmit": false,
     "declaration": true,
     "declarationDir": "dist",
-    "emitDeclarationOnly": true
+    "emitDeclarationOnly": true,
+    "rootDir": "lib"
   },
   "exclude": ["lib/setupTests.ts", "lib/**/*.test.ts"]
 }

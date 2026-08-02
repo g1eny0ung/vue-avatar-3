@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [vue()],
   build: {
     lib: {
-      entry: resolve(__dirname, 'lib/main.ts'),
+      entry: resolve(import.meta.dirname, 'lib/main.ts'),
       name: 'VueAvatar3',
       fileName: (format) => `vue-avatar-3.${format}.js`,
     },
