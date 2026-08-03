@@ -67,7 +67,7 @@ The priority of displaying avatars is as follows:
 This project is inspired by the following projects:
 
 - [react-avatar](https://github.com/ambassify/react-avatar)
-- <https://mui.com/material-ui/react-avatar/>
+- <https://mui.com/material-ui/react-avatar>
 
 ## License
 
