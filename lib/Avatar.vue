@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { ImageOptions } from './types'
-import useLoaded from './useLoaded'
 import { stringAvatar, pickTextColorBasedOnBgColorSimple } from './utils'
 
 const props = withDefaults(
@@ -24,33 +23,88 @@ const props = withDefaults(
   },
 )
 
-const useLoadedOptions = computed(() => ({
-  crossorigin: props.imgProps?.crossorigin,
-  referrerpolicy: props.imgProps?.referrerpolicy,
-  src: props.src || props.imgProps?.src,
-  srcset: props.srcSet || props.imgProps?.srcset,
-}))
+const image = ref<HTMLImageElement>()
+const loaded = ref(false)
+const hasError = ref(false)
 
-const { loading, loaded } = useLoaded(useLoadedOptions)
-const showStringAvatar = computed(
-  () => !loading.value && !loaded.value && props.fallback && props.name,
+const imageProps = computed<ImageOptions>(() => ({
+  srcset: props.srcSet,
+  sizes: props.sizes,
+  src: props.src,
+  alt: props.alt ?? props.name ?? '',
+  ...(props.imgProps ?? {}),
+}))
+const hasImageSource = computed(() =>
+  Boolean(imageProps.value.src || imageProps.value.srcset),
 )
+const imageKey = computed(() =>
+  JSON.stringify([
+    imageProps.value.src,
+    imageProps.value.srcset,
+    imageProps.value.sizes,
+    imageProps.value.crossorigin,
+    imageProps.value.referrerpolicy,
+  ]),
+)
+
+function handleImageLoad() {
+  loaded.value = true
+  hasError.value = false
+}
+
+function handleImageError() {
+  loaded.value = false
+  hasError.value = true
+}
+
+function syncCachedImage() {
+  if (image.value?.complete && image.value.naturalWidth > 0) {
+    handleImageLoad()
+  }
+}
+
+watch(imageKey, () => {
+  loaded.value = false
+  hasError.value = false
+  void nextTick().then(syncCachedImage)
+})
+onMounted(syncCachedImage)
+
 const stringAvatarComputed = computed(() =>
   props.name ? stringAvatar(props.name) : undefined,
 )
-
-const defaultSize = '40px'
-const size = computed(() =>
-  props.size
-    ? typeof props.size === 'string'
-      ? props.size
-      : `${props.size}px`
-    : defaultSize,
+const showStringAvatar = computed(
+  () =>
+    props.fallback &&
+    Boolean(stringAvatarComputed.value?.children) &&
+    (!hasImageSource.value || hasError.value),
 )
+
+function toCssSize(value: string | number | undefined, fallback: string) {
+  if (value === undefined || value === '') {
+    return fallback
+  }
+
+  return typeof value === 'string' ? value : `${value}px`
+}
+
+const size = computed(() => toCssSize(props.size, '40px'))
+const borderRadius = computed(() => {
+  if (props.variant === 'circular') {
+    return '50%'
+  }
+  if (props.variant === 'rounded') {
+    return toCssSize(props.round, '8px')
+  }
+
+  return undefined
+})
 </script>
 
 <template>
   <div
+    :role="showStringAvatar ? 'img' : undefined"
+    :aria-label="showStringAvatar ? imageProps.alt || name : undefined"
     :style="{
       position: 'relative',
       display: 'flex',
@@ -67,16 +121,7 @@ const size = computed(() =>
         : showStringAvatar
           ? stringAvatarComputed?.textColor
           : undefined,
-      borderRadius:
-        variant === 'circular'
-          ? '50%'
-          : variant === 'rounded'
-            ? round
-              ? typeof round === 'string'
-                ? round
-                : `${round}px`
-              : '8px'
-            : undefined,
+      borderRadius,
       overflow: 'hidden',
       userSelect: 'none',
     }"
@@ -85,18 +130,21 @@ const size = computed(() =>
       {{ stringAvatarComputed && stringAvatarComputed.children }}
     </template>
     <img
-      v-if="loaded"
-      :srcset="srcSet"
-      :sizes="sizes"
-      :src="src"
-      :alt="alt"
+      v-if="hasImageSource && !hasError"
+      :key="imageKey"
+      ref="image"
       :style="{
         position: 'absolute',
+        display: 'block',
         width: '100%',
         height: '100%',
+        objectFit: 'cover',
+        opacity: loaded ? 1 : 0,
         color: 'transparent', // Hide alt text.
       }"
-      v-bind="imgProps"
+      v-bind="imageProps"
+      @load="handleImageLoad"
+      @error="handleImageError"
     />
   </div>
 </template>

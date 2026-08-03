@@ -27,8 +27,12 @@
     "dts": "vue-tsc --project tsconfig.build.json",
     "build+dts": "npm run build && npm run dts",
     "test": "vitest",
+    "test:run": "vitest --run",
+    "test:types": "tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext tests/package-consumer.mts",
+    "test:package": "node scripts/check-package.mjs",
+    "check": "npm run build+dts && npm run test:run && npm run test:types && npm run test:package",
     "prepare": "is-ci || husky",
-    "prepublishOnly": "npm run build+dts"
+    "prepublishOnly": "npm run check"
   },
   "keywords": [
     "vue",

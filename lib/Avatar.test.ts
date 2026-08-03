@@ -1,154 +1,175 @@
-import { describe, it, expect, vi } from 'vitest'
-import { ref } from 'vue'
-import { render } from '@testing-library/vue'
-import useLoaded from './useLoaded'
+import { describe, expect, it, vi } from 'vitest'
+import { fireEvent, render } from '@testing-library/vue'
 
 import Avatar from './Avatar.vue'
 
-vi.mock('./useLoaded')
-
 describe('Avatar', () => {
-  it('renders a image correctly', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(true),
-      }
-    })
-    const { container, getByRole } = render(Avatar, {
+  it('renders the image and reveals it after it loads', async () => {
+    const { getByRole } = render(Avatar, {
       props: {
-        src: 'https://fakeimg.pl/300/',
+        src: 'https://example.com/avatar.png',
+        alt: 'John Doe',
       },
     })
+    const image = getByRole('img', { name: 'John Doe' })
 
-    expect(container).toMatchSnapshot()
-    expect(getByRole('img')).toHaveAttribute('src', 'https://fakeimg.pl/300/')
+    expect(image).toHaveAttribute('src', 'https://example.com/avatar.png')
+    expect(image).toHaveStyle({ objectFit: 'cover', opacity: '0' })
+
+    await fireEvent.load(image)
+
+    expect(image).toHaveStyle({ opacity: '1' })
   })
 
-  it('if the image is not loaded, it should render a letter avatar', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(false),
-      }
-    })
-    const { container, getByText } = render(Avatar, {
+  it('renders a letter avatar after the image fails', async () => {
+    const { getByRole, getByText } = render(Avatar, {
       props: {
-        src: 'https://fakeimg.pl/300/',
+        src: 'https://example.com/missing.png',
         name: 'John Doe',
       },
     })
 
-    expect(container).toMatchSnapshot()
-    expect(getByText('JD')).toBeInTheDocument()
+    await fireEvent.error(getByRole('img', { name: 'John Doe' }))
+
     expect(getByText('JD')).toHaveStyle('color: #fff')
+    expect(getByRole('img', { name: 'John Doe' }).tagName).toBe('DIV')
   })
 
-  it('if only the name is provided, it should render a letter avatar', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(false),
-      }
-    })
-    const { container, getByText } = render(Avatar, {
-      props: {
-        name: 'John Doe',
-      },
+  it('renders an accessible letter avatar when only a name is provided', () => {
+    const { getByRole, getByText } = render(Avatar, {
+      props: { name: 'John Doe' },
     })
 
-    expect(container).toMatchSnapshot()
     expect(getByText('JD')).toBeInTheDocument()
+    expect(getByRole('img', { name: 'John Doe' })).toBeInTheDocument()
   })
 
-  it('if bgColor is provided, it should render a letter avatar with the provided background color', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(false),
-      }
-    })
-    const { container, getByText } = render(Avatar, {
+  it('supports shorthand hex background colors', () => {
+    const { getByText } = render(Avatar, {
       props: {
         name: 'John Doe',
-        bgColor: '#ffffff',
+        bgColor: '#fff',
       },
     })
 
-    expect(container).toMatchSnapshot()
-    expect(getByText('JD')).toHaveStyle('background-color: #ffffff')
-    expect(getByText('JD')).toHaveStyle('color: #000')
+    expect(getByText('JD')).toHaveStyle({
+      backgroundColor: '#fff',
+      color: '#000',
+    })
   })
 
-  it('variant: rounded', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(true),
-      }
+  it('lets imgProps override the dedicated image props', () => {
+    const { getByRole } = render(Avatar, {
+      props: {
+        src: 'https://example.com/direct.png',
+        srcSet: 'direct-2x.png 2x',
+        sizes: '50vw',
+        alt: 'Direct source',
+        imgProps: {
+          src: 'https://example.com/override.png',
+          srcset: 'override-2x.png 2x',
+          sizes: '100vw',
+          alt: 'Override source',
+        },
+      },
     })
+    const image = getByRole('img', { name: 'Override source' })
+
+    expect(image).toHaveAttribute('src', 'https://example.com/override.png')
+    expect(image).toHaveAttribute('srcset', 'override-2x.png 2x')
+    expect(image).toHaveAttribute('sizes', '100vw')
+  })
+
+  it('resets the loaded state when the source changes', async () => {
+    const { getByRole, rerender } = render(Avatar, {
+      props: {
+        src: 'https://example.com/first.png',
+        alt: 'Avatar',
+      },
+    })
+    const firstImage = getByRole('img', { name: 'Avatar' })
+
+    await fireEvent.load(firstImage)
+    expect(firstImage).toHaveStyle({ opacity: '1' })
+
+    await rerender({
+      src: 'https://example.com/second.png',
+      alt: 'Avatar',
+    })
+
+    expect(getByRole('img', { name: 'Avatar' })).toHaveStyle({ opacity: '0' })
+  })
+
+  it('shows the fallback when a previously loaded source is cleared', async () => {
+    const { getByRole, getByText, rerender } = render(Avatar, {
+      props: {
+        src: 'https://example.com/avatar.png',
+        name: 'John Doe',
+      },
+    })
+
+    await fireEvent.load(getByRole('img', { name: 'John Doe' }))
+    await rerender({ src: undefined, name: 'John Doe' })
+
+    expect(getByText('JD')).toBeInTheDocument()
+    expect(getByRole('img', { name: 'John Doe' }).tagName).toBe('DIV')
+  })
+
+  it('preserves user image event handlers', async () => {
+    const onLoad = vi.fn()
+    const { getByRole } = render(Avatar, {
+      props: {
+        src: 'https://example.com/avatar.png',
+        alt: 'Avatar',
+        imgProps: { onLoad },
+      },
+    })
+    const image = getByRole('img', { name: 'Avatar' })
+
+    await fireEvent.load(image)
+
+    expect(onLoad).toHaveBeenCalledOnce()
+    expect(image).toHaveStyle({ opacity: '1' })
+  })
+
+  it('accepts zero as an explicit size and rounded radius', () => {
     const { container } = render(Avatar, {
       props: {
-        src: 'https://fakeimg.pl/300/',
+        name: 'John Doe',
+        size: 0,
         variant: 'rounded',
+        round: 0,
       },
     })
 
-    expect(container).toMatchSnapshot()
-    expect(container.firstChild).toHaveStyle('border-radius: 8px')
+    expect(container.firstElementChild).toHaveStyle({
+      width: '0px',
+      height: '0px',
+      borderRadius: '0px',
+    })
   })
 
-  it('variant: rounded + round 4px', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(true),
-      }
-    })
+  it('renders the square variant without a border radius', () => {
     const { container } = render(Avatar, {
       props: {
-        src: 'https://fakeimg.pl/300/',
-        variant: 'rounded',
-        round: 4,
-      },
-    })
-
-    expect(container).toMatchSnapshot()
-    expect(container.firstChild).toHaveStyle('border-radius: 4px')
-  })
-
-  it('variant: square', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(true),
-      }
-    })
-    const { container } = render(Avatar, {
-      props: {
-        src: 'https://fakeimg.pl/300/',
+        name: 'John Doe',
         variant: 'square',
       },
     })
 
-    expect(container).toMatchSnapshot()
-    expect(container.firstChild).not.toHaveStyle('border-radius: 8px')
+    expect(container.firstElementChild).not.toHaveStyle('border-radius: 8px')
   })
 
-  it('if fallback is false, it should not render a letter avatar when the image is not loaded', () => {
-    vi.mocked(useLoaded).mockImplementationOnce(() => {
-      return {
-        loading: ref(false),
-        loaded: ref(false),
-      }
-    })
-    const { queryByText } = render(Avatar, {
+  it('does not render a letter avatar when fallback is disabled', async () => {
+    const { getByRole, queryByText } = render(Avatar, {
       props: {
-        src: 'https://fakeimg.pl/300/',
+        src: 'https://example.com/missing.png',
         name: 'John Doe',
         fallback: false,
       },
     })
+
+    await fireEvent.error(getByRole('img', { name: 'John Doe' }))
 
     expect(queryByText('JD')).not.toBeInTheDocument()
   })

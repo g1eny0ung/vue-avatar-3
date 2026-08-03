@@ -8,18 +8,24 @@ on:
     branches: ['main']
     paths:
       - .github/workflows/ci.yaml
-      - 'lib/*.vue'
-      - 'lib/*.ts'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - package.json
       - pnpm-lock.yaml
-      - vite.config.mts
+      - 'tsconfig*.json'
+      - vite.config.ts
   pull_request:
     branches: ['main']
     paths:
       - .github/workflows/ci.yaml
-      - 'lib/*.vue'
-      - 'lib/*.ts'
+      - 'lib/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - package.json
       - pnpm-lock.yaml
-      - vite.config.mts
+      - 'tsconfig*.json'
+      - vite.config.ts
 
 permissions: read-all
 
@@ -46,6 +52,5 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'pnpm'
-      - run: $pm install
-      - run: $pm build
-      - run: $pm test
+      - run: $pm install --frozen-lockfile
+      - run: $pm check
