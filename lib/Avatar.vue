@@ -35,7 +35,7 @@ const imageProps = computed<ImageOptions>(() => ({
   ...(props.imgProps ?? {}),
 }))
 const hasImageSource = computed(() =>
-  Boolean(imageProps.value.src || imageProps.value.srcset),
+  Boolean(imageProps.value.src?.trim() || imageProps.value.srcset?.trim()),
 )
 const imageKey = computed(() =>
   JSON.stringify([
@@ -79,11 +79,16 @@ onMounted(syncCachedImage)
 const stringAvatarComputed = computed(() =>
   props.name ? stringAvatar(props.name) : undefined,
 )
+const showImage = computed(() => hasImageSource.value && !hasError.value)
 const showStringAvatar = computed(
   () =>
     props.fallback &&
     Boolean(stringAvatarComputed.value?.children) &&
-    (!hasImageSource.value || hasError.value),
+    (!showImage.value || !loaded.value),
+)
+const hasFallbackRole = computed(
+  () =>
+    showStringAvatar.value && !showImage.value && Boolean(imageProps.value.alt),
 )
 
 function toCssSize(value: string | number | undefined, fallback: string) {
@@ -95,6 +100,7 @@ function toCssSize(value: string | number | undefined, fallback: string) {
 }
 
 const size = computed(() => toCssSize(props.size, '40px'))
+const fontSize = computed(() => `calc(${size.value} * 0.4)`)
 const borderRadius = computed(() => {
   if (props.variant === 'circular') {
     return '50%'
@@ -109,8 +115,8 @@ const borderRadius = computed(() => {
 
 <template>
   <div
-    :role="showStringAvatar ? 'img' : undefined"
-    :aria-label="showStringAvatar ? imageProps.alt || name : undefined"
+    :role="hasFallbackRole ? 'img' : undefined"
+    :aria-label="hasFallbackRole ? imageProps.alt : undefined"
     :style="{
       position: 'relative',
       display: 'flex',
@@ -119,14 +125,16 @@ const borderRadius = computed(() => {
       flexShrink: 0,
       width: size,
       height: size,
-      backgroundColor:
-        bgColor ||
-        (showStringAvatar ? stringAvatarComputed?.bgColor : undefined),
-      color: bgColor
-        ? pickTextColorBasedOnBgColorSimple(bgColor)
-        : showStringAvatar
-          ? stringAvatarComputed?.textColor
-          : undefined,
+      fontSize,
+      lineHeight: 1,
+      backgroundColor: showStringAvatar
+        ? bgColor || stringAvatarComputed?.bgColor
+        : undefined,
+      color: showStringAvatar
+        ? bgColor
+          ? pickTextColorBasedOnBgColorSimple(bgColor)
+          : stringAvatarComputed?.textColor
+        : undefined,
       borderRadius,
       overflow: 'hidden',
       userSelect: 'none',
@@ -136,7 +144,7 @@ const borderRadius = computed(() => {
       {{ stringAvatarComputed && stringAvatarComputed.children }}
     </template>
     <img
-      v-if="hasImageSource && !hasError"
+      v-if="showImage"
       :key="imageKey"
       ref="image"
       :style="{

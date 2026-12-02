@@ -225,4 +225,67 @@ describe('Avatar', () => {
       naturalWidthSpy.mockRestore()
     }
   })
+
+  it('shows the letter avatar while loading and clears it and bgColor after load', async () => {
+    const { container, getByRole, queryByText } = render(Avatar, {
+      props: {
+        src: 'https://example.com/avatar.png',
+        name: 'John Doe',
+        bgColor: '#fff',
+      },
+    })
+
+    expect(queryByText('JD')).toBeInTheDocument()
+    expect(container.firstElementChild).toHaveStyle({
+      backgroundColor: '#fff',
+    })
+
+    await fireEvent.load(getByRole('img', { name: 'John Doe' }))
+
+    expect(queryByText('JD')).not.toBeInTheDocument()
+    expect(container.firstElementChild).not.toHaveStyle({
+      backgroundColor: '#fff',
+    })
+  })
+
+  it('scales fontSize with size and sets lineHeight to 1', () => {
+    const { container } = render(Avatar, {
+      props: {
+        name: 'John Doe',
+        size: 80,
+      },
+    })
+
+    expect(container.firstElementChild).toHaveStyle({
+      width: '80px',
+      height: '80px',
+      fontSize: 'calc(80px * 0.4)',
+      lineHeight: '1',
+    })
+  })
+
+  it('ignores whitespace-only image sources', () => {
+    const { container, getByText } = render(Avatar, {
+      props: {
+        src: '   ',
+        name: 'John Doe',
+      },
+    })
+
+    expect(container.querySelector('img')).not.toBeInTheDocument()
+    expect(getByText('JD')).toBeInTheDocument()
+  })
+
+  it('respects an explicitly empty alt for decorative letter avatars', () => {
+    const { container, getByText } = render(Avatar, {
+      props: {
+        name: 'John Doe',
+        alt: '',
+      },
+    })
+
+    expect(getByText('JD')).toBeInTheDocument()
+    expect(container.firstElementChild).not.toHaveAttribute('role')
+    expect(container.firstElementChild).not.toHaveAttribute('aria-label')
+  })
 })
