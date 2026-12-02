@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Add automated npm Trusted Publishing (OIDC) and GitHub Release workflow triggered by `v*` tags.
+
+### Changed
+
+- Scale letter avatar font size proportionally with `size` and set `line-height: 1`.
+- Show the letter avatar as a placeholder while the image is loading and clear it along with `bgColor` once loaded.
+- Tighten `peerDependencies.vue` to `^3.2.0` to match compiled runtime helpers.
+- Update development dependencies.
+
+### Fixed
+
+- Bundle self-contained ESM (`.d.ts`) and CommonJS (`.d.cts`) type declarations matching runtime exports and `NodeNext` resolution.
+- Fall back to the letter avatar on mount/hydration when the image already failed before mounting.
+- Ignore whitespace-only `src` / `srcset` values and respect decorative `alt=""` on letter avatars.
+
 ## [1.0.0] - 2026-08-03
 
 ### Added

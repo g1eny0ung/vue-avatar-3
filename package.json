@@ -5,7 +5,7 @@
   "description": "A useful avatar component for Vue 3, with support for letter avatars.",
   "repository": {
     "type": "git",
-    "url": "https://github.com/g1eny0ung/vue-avatar-3"
+    "url": "git+https://github.com/g1eny0ung/vue-avatar-3.git"
   },
   "files": [
     "dist"
@@ -50,20 +50,20 @@
     "vue": "^3.2.0"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^7.0.0",
+    "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/vue": "^8.1.0",
-    "@types/node": "^26.1.2",
-    "@vitejs/plugin-vue": "^6.0.8",
-    "happy-dom": "^20.11.1",
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "is-ci": "^4.1.0",
-    "lint-staged": "^17.3.0",
-    "prettier": "^3.9.6",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
     "typescript": "^6.0.3",
-    "vite": "^8.2.0",
-    "vitest": "^4.1.10",
-    "vue": "^3.5.40",
-    "vue-tsc": "^3.3.9"
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.46",
+    "vue-tsc": "^3.3.14"
   },
   "lint-staged": {
     "*.(ts|vue|md)": "prettier --write"
