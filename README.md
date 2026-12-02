@@ -32,7 +32,7 @@ pnpm add vue-avatar-3
 import { ref } from 'vue'
 import Avatar from 'vue-avatar-3'
 
-const src = ref('https://fakeimg.pl/300/')
+const src = ref('https://example.com/avatar.png')
 const name = ref('Foo Bar')
 </script>
 
@@ -43,24 +43,24 @@ const name = ref('Foo Bar')
 
 The priority of displaying avatars is as follows:
 
-1. If `src` is set, then `src` will have the highest priority.
-2. If `src` is not set or the load fails, then the `name` will be used to generate a letter avatar (you can use `fallback` to control this behavior).
+1. If `src` is set, then `src` will have the highest priority once loaded.
+2. While the image is loading, or if `src` is not set or fails to load, then `name` will be used to generate a letter avatar (you can use `fallback` to control this behavior).
 
 ## Options
 
-| Name       | Type                              | Default    | Description                                                                                                                                                |
-| ---------- | --------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src`      | `string`                          |            | The image source.                                                                                                                                          |
-| `alt`      | `string`                          |            | The image alt.                                                                                                                                             |
-| `srcSet`   | `string`                          |            | The image srcSet.                                                                                                                                          |
-| `sizes`    | `string`                          |            | The image sizes.                                                                                                                                           |
-| `imgProps` | `object`                          |            | The image attributes that will be applied to the image. This option will **override above options**.                                                       |
-| `name`     | `string`                          |            | Specify a name to generate a letter avatar. This option will only take effect if the image is not loaded successfully and the `fallback` option is `true`. |
-| `bgColor`  | `string`                          |            | Specify a background color for the letter avatar (use a 3- or 6-digit hex color so the text color can be determined automatically).                        |
-| `size`     | `string` / `number`               | `40px`     | The size of the avatar. You can use a number or a string with a unit.                                                                                      |
-| `variant`  | `circular` / `rounded` / `square` | `circular` | The variant of the avatar.                                                                                                                                 |
-| `round`    | `string` / `number`               | `8px`      | The radius of the avatar. Take effect when `variant` is `rounded`. You can use a number or a string with a unit.                                           |
-| `fallback` | `boolean`                         | `true`     | Whether to show the letter avatar when the image is not loaded successfully.                                                                               |
+| Name       | Type                              | Default    | Description                                                                                                                                            |
+| ---------- | --------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src`      | `string`                          |            | The image source.                                                                                                                                      |
+| `alt`      | `string`                          |            | The image alt.                                                                                                                                         |
+| `srcSet`   | `string`                          |            | The image srcSet.                                                                                                                                      |
+| `sizes`    | `string`                          |            | The image sizes.                                                                                                                                       |
+| `imgProps` | `object`                          |            | The image attributes that will be applied to the image. This option will **override above options**.                                                   |
+| `name`     | `string`                          |            | Specify a name to generate a letter avatar. Shown while the image is loading, or when no image is provided or loading fails (if `fallback` is `true`). |
+| `bgColor`  | `string`                          |            | Specify a background color for the letter avatar (use a 3- or 6-digit hex color so the text color can be determined automatically).                    |
+| `size`     | `string` / `number`               | `40px`     | The size of the avatar. You can use a number or a string with a unit.                                                                                  |
+| `variant`  | `circular` / `rounded` / `square` | `circular` | The variant of the avatar.                                                                                                                             |
+| `round`    | `string` / `number`               | `8px`      | The radius of the avatar. Take effect when `variant` is `rounded`. You can use a number or a string with a unit.                                       |
+| `fallback` | `boolean`                         | `true`     | Whether to show the letter avatar while the image is loading, or when no image is provided or loading fails.                                           |
 
 ## Credits
 
