@@ -48,8 +48,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          RELEASE_ARGS=("$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME")
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes --prerelease
+            RELEASE_ARGS+=(--prerelease)
+          fi
+
+          node scripts/extract-changelog.mjs "$GITHUB_REF_NAME" > release-notes.md
+          if [ -s release-notes.md ]; then
+            gh release create "${RELEASE_ARGS[@]}" --notes-file release-notes.md
           else
-            gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+            gh release create "${RELEASE_ARGS[@]}" --generate-notes
           fi
