@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-02
+
+### Fixed
+
+- Emit Vue 3.2-compatible ESM (`.d.ts`) and CommonJS (`.d.cts`) type declarations and verify them against both the current Vue version and Vue 3.2.47.
+- Move initials `font-size` and `line-height` onto an inner `<span>` so `em`-based `size` and `round` values resolve against the parent font size.
+- Add `aria-hidden="true"` to the initials element so decorative avatars (`alt=""`) and loading image fallbacks do not expose initials to the accessibility tree.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
