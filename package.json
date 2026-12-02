@@ -10,25 +10,30 @@
   "files": [
     "dist"
   ],
-  "types": "./dist/main.d.ts",
+  "types": "./dist/vue-avatar-3.d.ts",
   "main": "./dist/vue-avatar-3.cjs",
   "module": "./dist/vue-avatar-3.js",
   "unpkg": "./dist/vue-avatar-3.umd.js",
   "jsdelivr": "./dist/vue-avatar-3.umd.js",
   "exports": {
     ".": {
-      "types": "./dist/main.d.ts",
-      "import": "./dist/vue-avatar-3.js",
-      "require": "./dist/vue-avatar-3.cjs"
+      "import": {
+        "types": "./dist/vue-avatar-3.d.ts",
+        "default": "./dist/vue-avatar-3.js"
+      },
+      "require": {
+        "types": "./dist/vue-avatar-3.d.cts",
+        "default": "./dist/vue-avatar-3.cjs"
+      }
     }
   },
   "scripts": {
     "build": "vue-tsc && vite build",
-    "dts": "vue-tsc --project tsconfig.build.json",
+    "dts": "vue-tsc --project tsconfig.build.json && node scripts/build-dts.mjs",
     "build+dts": "npm run build && npm run dts",
     "test": "vitest",
     "test:run": "vitest --run",
-    "test:types": "tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext tests/package-consumer.mts",
+    "test:types": "tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext tests/package-consumer.mts tests/package-consumer.cts",
     "test:package": "node scripts/check-package.mjs",
     "check": "npm run build+dts && npm run test:run && npm run test:types && npm run test:package",
     "prepare": "is-ci || husky",

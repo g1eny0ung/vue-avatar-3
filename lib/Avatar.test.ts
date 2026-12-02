@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest'
 import { describe, expect, it, vi } from 'vitest'
-import { fireEvent, render } from '@testing-library/vue'
+import { fireEvent, render, waitFor } from '@testing-library/vue'
 
 import Avatar from './Avatar.vue'
 
@@ -173,5 +173,56 @@ describe('Avatar', () => {
     await fireEvent.error(getByRole('img', { name: 'John Doe' }))
 
     expect(queryByText('JD')).not.toBeInTheDocument()
+  })
+
+  it('reveals an already-cached image on mount', async () => {
+    const completeSpy = vi
+      .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+      .mockReturnValue(true)
+    const naturalWidthSpy = vi
+      .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
+      .mockReturnValue(120)
+
+    try {
+      const { getByRole } = render(Avatar, {
+        props: {
+          src: 'https://example.com/cached.png',
+          alt: 'Cached Avatar',
+        },
+      })
+
+      await waitFor(() => {
+        expect(getByRole('img', { name: 'Cached Avatar' })).toHaveStyle({
+          opacity: '1',
+        })
+      })
+    } finally {
+      completeSpy.mockRestore()
+      naturalWidthSpy.mockRestore()
+    }
+  })
+
+  it('falls back to a letter avatar if the image already failed before mount', async () => {
+    const completeSpy = vi
+      .spyOn(HTMLImageElement.prototype, 'complete', 'get')
+      .mockReturnValue(true)
+    const naturalWidthSpy = vi
+      .spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get')
+      .mockReturnValue(0)
+
+    try {
+      const { findByText, getByRole } = render(Avatar, {
+        props: {
+          src: 'https://example.com/broken.png',
+          name: 'John Doe',
+        },
+      })
+
+      expect(await findByText('JD')).toBeInTheDocument()
+      expect(getByRole('img', { name: 'John Doe' }).tagName).toBe('DIV')
+    } finally {
+      completeSpy.mockRestore()
+      naturalWidthSpy.mockRestore()
+    }
   })
 })

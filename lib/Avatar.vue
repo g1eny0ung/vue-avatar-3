@@ -58,8 +58,14 @@ function handleImageError() {
 }
 
 function syncCachedImage() {
-  if (image.value?.complete && image.value.naturalWidth > 0) {
+  if (!hasImageSource.value || !image.value?.complete) {
+    return
+  }
+
+  if (image.value.naturalWidth > 0) {
     handleImageLoad()
+  } else {
+    handleImageError()
   }
 }
 
