@@ -1,27 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import type { ImageOptions } from './types'
+import type { AvatarProps, ImageOptions } from './types'
 import { stringAvatar, pickTextColorBasedOnBgColorSimple } from './utils'
 
-const props = withDefaults(
-  defineProps<{
-    srcSet?: ImageOptions['srcset']
-    sizes?: ImageOptions['sizes']
-    src?: ImageOptions['src']
-    alt?: ImageOptions['alt']
-    imgProps?: ImageOptions
-    name?: string
-    bgColor?: string
-    size?: string | number
-    variant?: 'circular' | 'rounded' | 'square'
-    round?: string | number
-    fallback?: boolean
-  }>(),
-  {
-    variant: 'circular',
-    fallback: true,
-  },
-)
+const props = withDefaults(defineProps<AvatarProps>(), {
+  variant: 'circular',
+  fallback: true,
+})
 
 const image = ref<HTMLImageElement>()
 const loaded = ref(false)
@@ -125,8 +110,6 @@ const borderRadius = computed(() => {
       flexShrink: 0,
       width: size,
       height: size,
-      fontSize,
-      lineHeight: 1,
       backgroundColor: showStringAvatar
         ? bgColor || stringAvatarComputed?.bgColor
         : undefined,
@@ -140,9 +123,16 @@ const borderRadius = computed(() => {
       userSelect: 'none',
     }"
   >
-    <template v-if="showStringAvatar">
+    <span
+      v-if="showStringAvatar"
+      aria-hidden="true"
+      :style="{
+        fontSize,
+        lineHeight: 1,
+      }"
+    >
       {{ stringAvatarComputed && stringAvatarComputed.children }}
-    </template>
+    </span>
     <img
       v-if="showImage"
       :key="imageKey"

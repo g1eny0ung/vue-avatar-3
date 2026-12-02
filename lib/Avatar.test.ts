@@ -32,8 +32,10 @@ describe('Avatar', () => {
 
     await fireEvent.error(getByRole('img', { name: 'John Doe' }))
 
-    expect(getByText('JD')).toHaveStyle('color: #fff')
-    expect(getByRole('img', { name: 'John Doe' }).tagName).toBe('DIV')
+    const avatar = getByRole('img', { name: 'John Doe' })
+    expect(avatar.tagName).toBe('DIV')
+    expect(avatar).toHaveStyle('color: #fff')
+    expect(getByText('JD')).toHaveAttribute('aria-hidden', 'true')
   })
 
   it('renders an accessible letter avatar when only a name is provided', () => {
@@ -41,19 +43,19 @@ describe('Avatar', () => {
       props: { name: 'John Doe' },
     })
 
-    expect(getByText('JD')).toBeInTheDocument()
+    expect(getByText('JD')).toHaveAttribute('aria-hidden', 'true')
     expect(getByRole('img', { name: 'John Doe' })).toBeInTheDocument()
   })
 
   it('supports shorthand hex background colors', () => {
-    const { getByText } = render(Avatar, {
+    const { container } = render(Avatar, {
       props: {
         name: 'John Doe',
         bgColor: '#fff',
       },
     })
 
-    expect(getByText('JD')).toHaveStyle({
+    expect(container.firstElementChild).toHaveStyle({
       backgroundColor: '#fff',
       color: '#000',
     })
@@ -235,7 +237,7 @@ describe('Avatar', () => {
       },
     })
 
-    expect(queryByText('JD')).toBeInTheDocument()
+    expect(queryByText('JD')).toHaveAttribute('aria-hidden', 'true')
     expect(container.firstElementChild).toHaveStyle({
       backgroundColor: '#fff',
     })
@@ -248,20 +250,50 @@ describe('Avatar', () => {
     })
   })
 
-  it('scales fontSize with size and sets lineHeight to 1', () => {
-    const { container } = render(Avatar, {
+  it('scales fontSize with size on the initials element without setting fontSize on the container', () => {
+    const { container, getByText } = render(Avatar, {
       props: {
         name: 'John Doe',
         size: 80,
       },
     })
+    const root = container.firstElementChild as HTMLElement
 
-    expect(container.firstElementChild).toHaveStyle({
+    expect(root).toHaveStyle({
       width: '80px',
       height: '80px',
+    })
+    expect(root.style.fontSize).toBe('')
+    expect(root.style.lineHeight).toBe('')
+    expect(getByText('JD')).toHaveStyle({
       fontSize: 'calc(80px * 0.4)',
       lineHeight: '1',
     })
+  })
+
+  it('preserves em-based container size and border radius without container fontSize interference', () => {
+    const { container, getByText } = render(Avatar, {
+      props: {
+        name: 'John Doe',
+        size: '4em',
+        variant: 'rounded',
+        round: '1em',
+      },
+    })
+    const root = container.firstElementChild as HTMLElement
+
+    expect(root.style.width).toBe('4em')
+    expect(root.style.height).toBe('4em')
+    expect(root.style.borderRadius).toBe('1em')
+    expect(root).toHaveStyle({
+      width: '64px',
+      height: '64px',
+    })
+    expect(root.style.fontSize).toBe('')
+    expect(root.style.lineHeight).toBe('')
+    const initials = getByText('JD')
+    expect(initials.style.fontSize).toBe('calc(4em * 0.4)')
+    expect(initials.style.lineHeight).toBe('1')
   })
 
   it('ignores whitespace-only image sources', () => {
@@ -284,7 +316,7 @@ describe('Avatar', () => {
       },
     })
 
-    expect(getByText('JD')).toBeInTheDocument()
+    expect(getByText('JD')).toHaveAttribute('aria-hidden', 'true')
     expect(container.firstElementChild).not.toHaveAttribute('role')
     expect(container.firstElementChild).not.toHaveAttribute('aria-label')
   })

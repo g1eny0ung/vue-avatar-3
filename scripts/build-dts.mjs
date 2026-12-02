@@ -5,27 +5,32 @@ const typesDtsPath = 'dist/types.d.ts'
 const esmDtsPath = 'dist/vue-avatar-3.d.ts'
 const cjsDtsPath = 'dist/vue-avatar-3.d.cts'
 
-const [avatarDts, typesDts] = await Promise.all([
-  readFile(avatarDtsPath, 'utf8'),
-  readFile(typesDtsPath, 'utf8'),
-])
+const typesDts = await readFile(typesDtsPath, 'utf8')
 
-const typesImportPattern =
-  /^import type \{ ImageOptions \} from '\.\/types';\r?\n/m
-if (!typesImportPattern.test(avatarDts)) {
+const vueImportPattern =
+  /^import type \{ ImgHTMLAttributes \} from 'vue';\r?\n/m
+if (!vueImportPattern.test(typesDts)) {
   throw new Error(
-    `Unexpected ${avatarDtsPath} format: missing ImageOptions import`,
+    `Unexpected ${typesDtsPath} format: missing ImgHTMLAttributes import`,
   )
 }
 
-const defaultExportPattern = /^export default _default;$/m
-if (!defaultExportPattern.test(avatarDts)) {
-  throw new Error(`Unexpected ${avatarDtsPath} format: missing default export`)
+if (!/^export interface AvatarProps \{/m.test(typesDts)) {
+  throw new Error(
+    `Unexpected ${typesDtsPath} format: missing AvatarProps interface`,
+  )
 }
 
-const inlinedTypes = typesDts.trim().replace(/^export type /m, 'type ')
-const esmDts = avatarDts.replace(typesImportPattern, `${inlinedTypes}\n`)
-const cjsDts = esmDts.replace(defaultExportPattern, 'export = _default;')
+const baseDts = typesDts
+  .trim()
+  .replace(
+    vueImportPattern,
+    "import type { DefineComponent, ImgHTMLAttributes } from 'vue';\n",
+  )
+  .replace(/^export (type|interface) /gm, '$1 ')
+
+const esmDts = `${baseDts}\ndeclare const _default: DefineComponent<AvatarProps>;\nexport default _default;\n`
+const cjsDts = `${baseDts}\ndeclare const _default: DefineComponent<AvatarProps>;\nexport = _default;\n`
 
 await Promise.all([
   writeFile(esmDtsPath, esmDts, 'utf8'),
