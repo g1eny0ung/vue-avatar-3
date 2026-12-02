@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="bg-kenji" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dbeafe" />
+      <stop offset="100%" stop-color="#bfdbfe" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#bg-kenji)" />
+  <circle cx="80" cy="148" r="54" fill="#1e3a8a" />
+  <rect x="66" y="90" width="28" height="24" rx="12" fill="#ecc2a3" />
+  <circle cx="80" cy="68" r="31" fill="#f3cbb0" />
+  <path d="M48 64c0-23 15-37 33-37 19 0 32 13 31 36-7-10-16-15-31-15-15 0-25 5-33 16z" fill="#111827" />
+  <rect x="59" y="62" width="17" height="12" rx="4" fill="none" stroke="#1f2937" stroke-width="2.4" />
+  <rect x="84" y="62" width="17" height="12" rx="4" fill="none" stroke="#1f2937" stroke-width="2.4" />
+  <line x1="76" y1="68" x2="84" y2="68" stroke="#1f2937" stroke-width="2.4" />
+  <circle cx="67.5" cy="68" r="2.6" fill="#111827" />
+  <circle cx="92.5" cy="68" r="2.6" fill="#111827" />
+  <path d="M73 83c4 3 10 3 14 0" fill="none" stroke="#8f573a" stroke-width="2.4" stroke-linecap="round" />
+</svg>

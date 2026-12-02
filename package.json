@@ -36,6 +36,9 @@
     "test:types": "tsc --ignoreConfig --noEmit --strict --skipLibCheck --target ES2022 --module NodeNext --moduleResolution NodeNext tests/package-consumer.mts tests/package-consumer.cts",
     "test:package": "node scripts/check-package.mjs",
     "check": "npm run build+dts && npm run test:run && npm run test:types && npm run test:package",
+    "docs:dev": "vite --config docs/vite.config.ts",
+    "docs:build": "vue-tsc --project docs/tsconfig.json --noEmit && vite build --config docs/vite.config.ts",
+    "docs:preview": "vite preview --config docs/vite.config.ts",
     "prepare": "is-ci || husky",
     "prepublishOnly": "npm run check"
   },

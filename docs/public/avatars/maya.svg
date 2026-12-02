@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <defs>
+    <linearGradient id="bg-maya" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef3c7" />
+      <stop offset="100%" stop-color="#fde68a" />
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#bg-maya)" />
+  <path d="M42 74c0-28 16-44 38-44s38 16 38 44v34H42V74z" fill="#3b261d" />
+  <circle cx="80" cy="148" r="54" fill="#b45309" />
+  <rect x="66" y="90" width="28" height="24" rx="12" fill="#d99a6c" />
+  <circle cx="80" cy="68" r="31" fill="#e2a77b" />
+  <path d="M49 62c6-16 20-24 38-23 14 1 23 8 24 22-8-8-18-11-31-11-12 0-22 4-31 12z" fill="#3b261d" />
+  <circle cx="68" cy="69" r="3" fill="#271811" />
+  <circle cx="92" cy="69" r="3" fill="#271811" />
+  <path d="M72 82c4.5 4.2 11.5 4.2 16 0" fill="none" stroke="#854524" stroke-width="2.5" stroke-linecap="round" />
+</svg>

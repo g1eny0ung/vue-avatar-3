@@ -1,0 +1,9 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "vue-avatar-3": ["../lib/main.ts"]
+    }
+  },
+  "include": ["./src/**/*.ts", "./src/**/*.vue", "../lib/**/*.ts", "../lib/**/*.vue"]
+}
