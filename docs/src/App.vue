@@ -270,13 +270,17 @@ const apiProps = [
           title="npm"
         >
           <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
+            width="14"
+            height="14"
+            viewBox="0 0 2500 2500"
             fill="currentColor"
             aria-hidden="true"
           >
-            <path d="M2 7v10h6v-8h3v8h3V7H2zm14 0v10h6V7h-6zm2 2h2v6h-2V9z" />
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M0 0h2500v2500H0zM1241.5 268.5h-973v1962.9h972.9V763.5h495v1467.9h495V268.5z"
+            />
           </svg>
         </a>
 
@@ -697,7 +701,7 @@ const apiProps = [
           target="_blank"
           rel="noopener noreferrer"
         >
-          npm
+          NPM
         </a>
       </div>
     </div>
