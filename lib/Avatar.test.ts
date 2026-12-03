@@ -320,4 +320,117 @@ describe('Avatar', () => {
     expect(container.firstElementChild).not.toHaveAttribute('role')
     expect(container.firstElementChild).not.toHaveAttribute('aria-label')
   })
+
+  it('ignores a late error from a previous image after a newer image has loaded', async () => {
+    const { getByRole, queryByText, rerender } = render(Avatar, {
+      props: {
+        src: 'https://example.com/first.png',
+        name: 'John Doe',
+      },
+    })
+    const firstImage = getByRole('img', { name: 'John Doe' })
+
+    await rerender({
+      src: 'https://example.com/second.png',
+      name: 'John Doe',
+    })
+    const secondImage = getByRole('img', { name: 'John Doe' })
+    await fireEvent.load(secondImage)
+
+    await fireEvent.error(firstImage)
+
+    expect(secondImage).toHaveStyle({ opacity: '1' })
+    expect(queryByText('JD')).not.toBeInTheDocument()
+  })
+
+  it('ignores a late load from a previous image while the newer image is still loading', async () => {
+    const { getByRole, getByText, rerender } = render(Avatar, {
+      props: {
+        src: 'https://example.com/first.png',
+        name: 'John Doe',
+      },
+    })
+    const firstImage = getByRole('img', { name: 'John Doe' })
+
+    await rerender({
+      src: 'https://example.com/second.png',
+      name: 'John Doe',
+    })
+    const secondImage = getByRole('img', { name: 'John Doe' })
+
+    await fireEvent.load(firstImage)
+
+    expect(secondImage).toHaveStyle({ opacity: '0' })
+    expect(getByText('JD')).toBeInTheDocument()
+  })
+
+  it('recovers when a responsive image loads after an earlier candidate fails', async () => {
+    const { container, getByRole, getByText, queryByText } = render(Avatar, {
+      props: {
+        srcSet:
+          'https://example.com/small-broken.png 400w, https://example.com/large.png 1200w',
+        sizes: '100vw',
+        name: 'John Doe',
+      },
+    })
+    const image = container.querySelector('img') as HTMLImageElement
+
+    await fireEvent.error(image)
+
+    expect(image).toBeInTheDocument()
+    expect(image).toHaveAttribute('aria-hidden', 'true')
+    expect(image).toHaveStyle({ opacity: '0', pointerEvents: 'none' })
+    expect(getByText('JD')).toBeInTheDocument()
+    expect(getByRole('img', { name: 'John Doe' }).tagName).toBe('DIV')
+
+    await fireEvent.load(image)
+
+    expect(image).not.toHaveAttribute('aria-hidden')
+    expect(image).toHaveStyle({ opacity: '1' })
+    expect(queryByText('JD')).not.toBeInTheDocument()
+    expect(getByRole('img', { name: 'John Doe' })).toBe(image)
+  })
+
+  it('preserves alt text as accessible fallback when src fails without name', async () => {
+    const { getByRole } = render(Avatar, {
+      props: {
+        src: 'https://example.com/missing.png',
+        alt: 'Ada Lovelace',
+      },
+    })
+
+    await fireEvent.error(getByRole('img', { name: 'Ada Lovelace' }))
+
+    const fallback = getByRole('img', { name: 'Ada Lovelace' })
+    expect(fallback.tagName).toBe('DIV')
+  })
+
+  it('preserves custom imgProps aria-label and aria-hidden on fallback after error', async () => {
+    const { getByRole, rerender, container } = render(Avatar, {
+      props: {
+        src: 'https://example.com/missing.png',
+        name: 'Ada Lovelace',
+        imgProps: {
+          'aria-label': 'Team Lead',
+        },
+      },
+    })
+
+    await fireEvent.error(getByRole('img', { name: 'Team Lead' }))
+    expect(getByRole('img', { name: 'Team Lead' }).tagName).toBe('DIV')
+
+    await rerender({
+      src: 'https://example.com/missing-decorative.png',
+      name: 'Ada Lovelace',
+      imgProps: {
+        'aria-hidden': true,
+      },
+    })
+
+    const decorativeImg = container.querySelector('img') as HTMLImageElement
+    await fireEvent.error(decorativeImg)
+
+    expect(container.firstElementChild).not.toHaveAttribute('role')
+    expect(container.firstElementChild).not.toHaveAttribute('aria-label')
+  })
 })
