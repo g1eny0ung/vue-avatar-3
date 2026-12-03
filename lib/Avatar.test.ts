@@ -433,4 +433,59 @@ describe('Avatar', () => {
     expect(container.firstElementChild).not.toHaveAttribute('role')
     expect(container.firstElementChild).not.toHaveAttribute('aria-label')
   })
+
+  it('preserves imgProps aria-labelledby consistently across loaded and error states', async () => {
+    const labelEl = document.createElement('span')
+    labelEl.id = 'avatar-author-label'
+    labelEl.textContent = 'Author Ada Lovelace'
+    document.body.appendChild(labelEl)
+
+    try {
+      const { getByRole, rerender } = render(Avatar, {
+        props: {
+          src: 'https://example.com/ada.png',
+          name: 'Ada Lovelace',
+          imgProps: {
+            'aria-labelledby': 'avatar-author-label',
+          },
+        },
+      })
+
+      const loadedImg = getByRole('img', { name: 'Author Ada Lovelace' })
+      await fireEvent.load(loadedImg)
+      expect(getByRole('img', { name: 'Author Ada Lovelace' })).toBe(loadedImg)
+
+      await rerender({
+        src: 'https://example.com/missing-ada.png',
+        name: 'Ada Lovelace',
+        imgProps: {
+          'aria-labelledby': 'avatar-author-label',
+        },
+      })
+
+      await fireEvent.error(getByRole('img', { name: 'Author Ada Lovelace' }))
+      const fallback = getByRole('img', { name: 'Author Ada Lovelace' })
+      expect(fallback.tagName).toBe('DIV')
+      expect(fallback).toHaveAttribute('aria-labelledby', 'avatar-author-label')
+      expect(fallback).not.toHaveAttribute('aria-label')
+
+      await rerender({
+        src: 'https://example.com/missing-no-name.png',
+        name: undefined,
+        imgProps: {
+          'aria-labelledby': 'avatar-author-label',
+        },
+      })
+
+      await fireEvent.error(getByRole('img', { name: 'Author Ada Lovelace' }))
+      const namelessFallback = getByRole('img', { name: 'Author Ada Lovelace' })
+      expect(namelessFallback.tagName).toBe('DIV')
+      expect(namelessFallback).toHaveAttribute(
+        'aria-labelledby',
+        'avatar-author-label',
+      )
+    } finally {
+      labelEl.remove()
+    }
+  })
 })

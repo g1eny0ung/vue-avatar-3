@@ -98,6 +98,12 @@ const isImageAriaHidden = computed(() => {
   const ariaHidden = imageProps.value['aria-hidden']
   return ariaHidden === true || ariaHidden === 'true'
 })
+const fallbackLabelledBy = computed(() => {
+  const ariaLabelledBy = imageProps.value['aria-labelledby']
+  return typeof ariaLabelledBy === 'string' && ariaLabelledBy.trim()
+    ? ariaLabelledBy
+    : undefined
+})
 const fallbackLabel = computed(() => {
   const ariaLabel = imageProps.value['aria-label']
   if (typeof ariaLabel === 'string') {
@@ -110,7 +116,7 @@ const hasFallbackRole = computed(
   () =>
     !showImage.value &&
     !isImageAriaHidden.value &&
-    Boolean(fallbackLabel.value),
+    Boolean(fallbackLabelledBy.value || fallbackLabel.value),
 )
 const imgAriaHidden = computed(() =>
   hasError.value ? 'true' : imageProps.value['aria-hidden'],
@@ -141,7 +147,10 @@ const borderRadius = computed(() => {
 <template>
   <div
     :role="hasFallbackRole ? 'img' : undefined"
-    :aria-label="hasFallbackRole ? fallbackLabel : undefined"
+    :aria-labelledby="hasFallbackRole ? fallbackLabelledBy : undefined"
+    :aria-label="
+      hasFallbackRole && !fallbackLabelledBy ? fallbackLabel : undefined
+    "
     :style="{
       position: 'relative',
       display: 'flex',

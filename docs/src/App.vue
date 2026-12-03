@@ -152,10 +152,10 @@ const sizesCode = `<Avatar name="Vue Avatar" :size="24" />
 
 const imgPropsCode = `<!-- Responsive image with width descriptors (srcSet + sizes) -->
 <Avatar
-  src="/avatars/alex.svg"
-  src-set="/avatars/alex.svg 400w, /avatars/kenji.svg 800w"
-  sizes="(min-width: 768px) 800px, 400px"
-  alt="Responsive avatar"
+  src="/avatars/alex-56.svg"
+  src-set="/avatars/alex-56.svg 56w, /avatars/alex-112.svg 112w"
+  sizes="56px"
+  alt="Alex Rivera"
   :size="56"
 />
 
@@ -653,13 +653,13 @@ const apiProps = [
       <div class="demo-row">
         <div class="demo-item">
           <Avatar
-            src="/avatars/alex.svg"
-            src-set="/avatars/alex.svg 400w, /avatars/kenji.svg 800w"
-            sizes="(min-width: 768px) 800px, 400px"
-            alt="Responsive avatar"
+            src="/avatars/alex-56.svg"
+            src-set="/avatars/alex-56.svg 56w, /avatars/alex-112.svg 112w"
+            sizes="56px"
+            alt="Alex Rivera"
             :size="56"
           />
-          <span class="demo-caption">srcSet (400w / 800w) + sizes</span>
+          <span class="demo-caption">srcSet (56w / 112w) + sizes</span>
         </div>
 
         <div class="demo-item">
