@@ -7,8 +7,10 @@ import Playground from './components/Playground.vue'
 
 type PackageManager = 'pnpm' | 'npm' | 'yarn'
 
+const packageManagers: PackageManager[] = ['pnpm', 'npm', 'yarn']
 const theme = ref<'light' | 'dark'>('light')
 const pm = ref<PackageManager>('pnpm')
+const pmTabRefs = ref<HTMLButtonElement[]>([])
 const installCopied = ref(false)
 let installTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -16,6 +18,28 @@ const installCommands: Record<PackageManager, string> = {
   pnpm: 'pnpm add vue-avatar-3',
   npm: 'npm install vue-avatar-3',
   yarn: 'yarn add vue-avatar-3',
+}
+
+function handlePmKeydown(event: KeyboardEvent, index: number) {
+  let nextIndex: number | undefined
+
+  if (event.key === 'ArrowRight') {
+    nextIndex = (index + 1) % packageManagers.length
+  } else if (event.key === 'ArrowLeft') {
+    nextIndex = (index - 1 + packageManagers.length) % packageManagers.length
+  } else if (event.key === 'Home') {
+    nextIndex = 0
+  } else if (event.key === 'End') {
+    nextIndex = packageManagers.length - 1
+  }
+
+  if (nextIndex === undefined) {
+    return
+  }
+
+  event.preventDefault()
+  pm.value = packageManagers[nextIndex]
+  pmTabRefs.value[nextIndex]?.focus()
 }
 
 onMounted(() => {
@@ -126,12 +150,12 @@ const sizesCode = `<Avatar name="Vue Avatar" :size="24" />
 <Avatar name="Vue Avatar" size="3rem" />
 <Avatar name="Vue Avatar" size="4.5rem" />`
 
-const imgPropsCode = `<!-- Responsive image with srcSet & sizes -->
+const imgPropsCode = `<!-- Responsive image with width descriptors (srcSet + sizes) -->
 <Avatar
   src="/avatars/alex.svg"
-  src-set="/avatars/alex.svg 1x, /avatars/alex.svg 2x"
-  sizes="56px"
-  alt="Alex Rivera"
+  src-set="/avatars/alex.svg 400w, /avatars/kenji.svg 800w"
+  sizes="(min-width: 768px) 800px, 400px"
+  alt="Responsive avatar"
   :size="56"
 />
 
@@ -349,19 +373,29 @@ const apiProps = [
           <div class="install-bar">
             <div class="pm-tabs" role="tablist" aria-label="Package manager">
               <button
-                v-for="item in ['pnpm', 'npm', 'yarn'] as PackageManager[]"
+                v-for="(item, index) in packageManagers"
+                :id="`pm-tab-${item}`"
                 :key="item"
+                ref="pmTabRefs"
                 type="button"
                 role="tab"
                 class="pm-tab"
                 :class="{ active: pm === item }"
                 :aria-selected="pm === item"
+                :aria-controls="`pm-panel-${item}`"
+                :tabindex="pm === item ? 0 : -1"
                 @click="pm = item"
+                @keydown="handlePmKeydown($event, index)"
               >
                 {{ item }}
               </button>
             </div>
-            <div class="install-cmd">
+            <div
+              :id="`pm-panel-${pm}`"
+              class="install-cmd"
+              role="tabpanel"
+              :aria-labelledby="`pm-tab-${pm}`"
+            >
               <code>
                 <span class="prompt">$</span>{{ installCommands[pm] }}
               </code>
@@ -620,12 +654,12 @@ const apiProps = [
         <div class="demo-item">
           <Avatar
             src="/avatars/alex.svg"
-            src-set="/avatars/alex.svg 1x, /avatars/alex.svg 2x"
-            sizes="56px"
-            alt="Alex Rivera"
+            src-set="/avatars/alex.svg 400w, /avatars/kenji.svg 800w"
+            sizes="(min-width: 768px) 800px, 400px"
+            alt="Responsive avatar"
             :size="56"
           />
-          <span class="demo-caption">srcSet + sizes</span>
+          <span class="demo-caption">srcSet (400w / 800w) + sizes</span>
         </div>
 
         <div class="demo-item">
