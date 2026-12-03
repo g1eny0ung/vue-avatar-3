@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-03
+
+### Fixed
+
+- Ignore late `load` and `error` events from previous `<img>` elements when avatar sources change rapidly, and prevent deferred cached-image checks from overwriting already-settled load state.
+- Keep the `<img>` element mounted (hidden and `aria-hidden="true"`) after load failure so responsive `srcSet` / `sizes` images can recover when a valid candidate is selected later.
+- Preserve accessible fallback labels (`role="img"`, `aria-labelledby`, and `aria-label`) when an image fails without `name` or with `:fallback="false"`, and respect custom `imgProps` `aria-labelledby`, `aria-label`, and `aria-hidden` attributes.
+- Augment `ImageOptions` with `loading` and `referrerpolicy` for Vue 3.2.0+ type compatibility and isolate the Vue 3.2 type-check harness from the workspace's Vue version.
+- Switch automatic letter contrast calculation to WCAG 2.1 relative luminance and extract initials by grapheme cluster (`Intl.Segmenter`) to preserve combining diacritics and compound emojis.
+- Update package `README.md` with the live documentation site URL and updated props documentation.
+
 ## [1.1.1] - 2026-12-02
 
 ### Fixed
