@@ -8,23 +8,29 @@ on:
     branches: ['main']
     paths:
       - .github/workflows/ci.yaml
+      - 'docs/**'
       - 'lib/**'
       - 'scripts/**'
       - 'tests/**'
       - package.json
       - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - 'tsconfig*.json'
+      - vercel.json
       - vite.config.ts
   pull_request:
     branches: ['main']
     paths:
       - .github/workflows/ci.yaml
+      - 'docs/**'
       - 'lib/**'
       - 'scripts/**'
       - 'tests/**'
       - package.json
       - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - 'tsconfig*.json'
+      - vercel.json
       - vite.config.ts
 
 permissions: read-all
@@ -54,3 +60,4 @@ jobs:
           cache: 'pnpm'
       - run: $pm install --frozen-lockfile
       - run: $pm check
+      - run: $pm run docs:build

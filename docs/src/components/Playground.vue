@@ -27,14 +27,22 @@ const activeBgColor = computed(() =>
   useCustomBg.value ? bgColor.value : undefined,
 )
 
+function escapeAttrValue(value: string) {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+}
+
 const generatedCode = computed(() => {
   const attrs: string[] = []
 
   if (src.value.trim()) {
-    attrs.push(`src="${src.value.trim()}"`)
+    attrs.push(`src="${escapeAttrValue(src.value.trim())}"`)
   }
   if (name.value.trim()) {
-    attrs.push(`name="${name.value.trim()}"`)
+    attrs.push(`name="${escapeAttrValue(name.value.trim())}"`)
   }
   if (size.value !== 40) {
     attrs.push(`:size="${size.value}"`)
@@ -46,7 +54,7 @@ const generatedCode = computed(() => {
     attrs.push(`:round="${round.value}"`)
   }
   if (useCustomBg.value && bgColor.value.trim()) {
-    attrs.push(`bg-color="${bgColor.value.trim()}"`)
+    attrs.push(`bg-color="${escapeAttrValue(bgColor.value.trim())}"`)
   }
   if (!fallback.value) {
     attrs.push(`:fallback="false"`)

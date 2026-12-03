@@ -354,6 +354,7 @@ select {
 .section {
   padding: 40px 0;
   border-top: 1px solid var(--border);
+  scroll-margin-top: 72px;
 }
 
 .section-header {
@@ -802,7 +803,7 @@ select {
   }
 
   .hero-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
