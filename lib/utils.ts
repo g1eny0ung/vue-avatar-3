@@ -17,7 +17,14 @@ function stringToColor(string: string) {
   return color
 }
 
-// https://stackoverflow.com/questions/3942878/how-to-decide-font-color-in-white-or-black-depending-on-background-color
+function toLinearChannel(channel: number) {
+  const normalized = channel / 255
+  return normalized <= 0.03928
+    ? normalized / 12.92
+    : ((normalized + 0.055) / 1.055) ** 2.4
+}
+
+// https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
 export function pickTextColorBasedOnBgColorSimple(bgColor: string) {
   const hex = bgColor.trim().replace(/^#/, '')
   const color =
@@ -35,15 +42,53 @@ export function pickTextColorBasedOnBgColorSimple(bgColor: string) {
   const r = parseInt(color.substring(0, 2), 16) // hexToR
   const g = parseInt(color.substring(2, 4), 16) // hexToG
   const b = parseInt(color.substring(4, 6), 16) // hexToB
-  return r * 0.299 + g * 0.587 + b * 0.114 > 186 ? '#000' : '#fff'
+  const luminance =
+    0.2126 * toLinearChannel(r) +
+    0.7152 * toLinearChannel(g) +
+    0.0722 * toLinearChannel(b)
+  return luminance > 0.179 ? '#000' : '#fff'
+}
+
+type GraphemeSegmenter = {
+  segment(input: string): Iterable<{ segment: string }>
+}
+
+type IntlWithSegmenter = typeof Intl & {
+  Segmenter?: new (
+    locales?: string | string[],
+    options?: { granularity: 'grapheme' },
+  ) => GraphemeSegmenter
+}
+
+const SegmenterCtor =
+  typeof Intl !== 'undefined'
+    ? (Intl as IntlWithSegmenter).Segmenter
+    : undefined
+
+const graphemeSegmenter = SegmenterCtor
+  ? new SegmenterCtor(undefined, { granularity: 'grapheme' })
+  : undefined
+
+function firstGrapheme(word: string) {
+  if (!word) {
+    return ''
+  }
+
+  if (graphemeSegmenter) {
+    for (const { segment } of graphemeSegmenter.segment(word)) {
+      return segment
+    }
+  }
+
+  return Array.from(word)[0] ?? ''
 }
 
 export function stringAvatar(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean)
   const normalizedName = words.join(' ')
-  const first = Array.from(words[0] ?? '')[0] ?? ''
+  const first = firstGrapheme(words[0] ?? '')
   const last =
-    words.length > 1 ? (Array.from(words[words.length - 1] ?? '')[0] ?? '') : ''
+    words.length > 1 ? firstGrapheme(words[words.length - 1] ?? '') : ''
   const children = `${first}${last}`
 
   const bgColor = stringToColor(normalizedName)
