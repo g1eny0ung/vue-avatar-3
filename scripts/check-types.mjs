@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process'
 import {
   copyFile,
+  cp,
   mkdir,
   mkdtemp,
   realpath,
@@ -32,11 +33,16 @@ async function runTypeCheck(label, vuePackageName, { skipLibCheck }) {
       path.join(repoRoot, 'node_modules', vuePackageName),
     )
     await symlink(vueTarget, path.join(tempNodeModules, 'vue'), 'junction')
-    await symlink(
-      repoRoot,
-      path.join(tempNodeModules, 'vue-avatar-3'),
-      'junction',
+
+    const pkgDir = path.join(tempNodeModules, 'vue-avatar-3')
+    await mkdir(pkgDir, { recursive: true })
+    await copyFile(
+      path.join(repoRoot, 'package.json'),
+      path.join(pkgDir, 'package.json'),
     )
+    await cp(path.join(repoRoot, 'dist'), path.join(pkgDir, 'dist'), {
+      recursive: true,
+    })
 
     const testPaths = await Promise.all(
       consumerFiles.map(async (file) => {
