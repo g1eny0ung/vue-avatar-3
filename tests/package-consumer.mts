@@ -5,6 +5,12 @@ const props: AvatarProps = {
   name: 'Ada Lovelace',
   size: 48,
   variant: 'rounded',
+  imgProps: {
+    src: '/avatars/maya.svg',
+    loading: 'lazy',
+    decoding: 'async',
+    referrerpolicy: 'no-referrer',
+  },
 }
 
 const invalidProps: AvatarProps = {
@@ -12,5 +18,13 @@ const invalidProps: AvatarProps = {
   variant: 'invalid',
 }
 
+const invalidImgProps: AvatarProps = {
+  imgProps: {
+    // @ts-expect-error loading must be eager | lazy
+    loading: 'invalid',
+  },
+}
+
 void props
 void invalidProps
+void invalidImgProps
