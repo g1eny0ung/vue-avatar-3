@@ -32,18 +32,40 @@ const imageKey = computed(() =>
   ]),
 )
 
-function handleImageLoad() {
+let loadVersion = 0
+
+function setImageRef(el: unknown) {
+  if (el && typeof el === 'object' && 'complete' in el) {
+    image.value = el as HTMLImageElement
+  } else if (!el && !image.value?.isConnected) {
+    image.value = undefined
+  }
+}
+
+function handleImageLoad(event?: Event) {
+  if (event && event.currentTarget !== image.value) {
+    return
+  }
   loaded.value = true
   hasError.value = false
 }
 
-function handleImageError() {
+function handleImageError(event?: Event) {
+  if (event && event.currentTarget !== image.value) {
+    return
+  }
   loaded.value = false
   hasError.value = true
 }
 
-function syncCachedImage() {
-  if (!hasImageSource.value || !image.value?.complete) {
+function syncCachedImage(version = loadVersion) {
+  if (
+    version !== loadVersion ||
+    loaded.value ||
+    hasError.value ||
+    !hasImageSource.value ||
+    !image.value?.complete
+  ) {
     return
   }
 
@@ -55,11 +77,12 @@ function syncCachedImage() {
 }
 
 watch(imageKey, () => {
+  const currentVersion = ++loadVersion
   loaded.value = false
   hasError.value = false
-  void nextTick().then(syncCachedImage)
+  void nextTick().then(() => syncCachedImage(currentVersion))
 })
-onMounted(syncCachedImage)
+onMounted(() => syncCachedImage())
 
 const stringAvatarComputed = computed(() =>
   props.name ? stringAvatar(props.name) : undefined,
@@ -71,9 +94,26 @@ const showStringAvatar = computed(
     Boolean(stringAvatarComputed.value?.children) &&
     (!showImage.value || !loaded.value),
 )
+const isImageAriaHidden = computed(() => {
+  const ariaHidden = imageProps.value['aria-hidden']
+  return ariaHidden === true || ariaHidden === 'true'
+})
+const fallbackLabel = computed(() => {
+  const ariaLabel = imageProps.value['aria-label']
+  if (typeof ariaLabel === 'string') {
+    return ariaLabel
+  }
+
+  return imageProps.value.alt ?? ''
+})
 const hasFallbackRole = computed(
   () =>
-    showStringAvatar.value && !showImage.value && Boolean(imageProps.value.alt),
+    !showImage.value &&
+    !isImageAriaHidden.value &&
+    Boolean(fallbackLabel.value),
+)
+const imgAriaHidden = computed(() =>
+  hasError.value ? 'true' : imageProps.value['aria-hidden'],
 )
 
 function toCssSize(value: string | number | undefined, fallback: string) {
@@ -101,7 +141,7 @@ const borderRadius = computed(() => {
 <template>
   <div
     :role="hasFallbackRole ? 'img' : undefined"
-    :aria-label="hasFallbackRole ? imageProps.alt : undefined"
+    :aria-label="hasFallbackRole ? fallbackLabel : undefined"
     :style="{
       position: 'relative',
       display: 'flex',
@@ -134,19 +174,21 @@ const borderRadius = computed(() => {
       {{ stringAvatarComputed && stringAvatarComputed.children }}
     </span>
     <img
-      v-if="showImage"
+      v-if="hasImageSource"
       :key="imageKey"
-      ref="image"
+      :ref="setImageRef"
       :style="{
         position: 'absolute',
         display: 'block',
         width: '100%',
         height: '100%',
         objectFit: 'cover',
-        opacity: loaded ? 1 : 0,
+        opacity: loaded && !hasError ? 1 : 0,
+        pointerEvents: loaded && !hasError ? undefined : 'none',
         color: 'transparent', // Hide alt text.
       }"
       v-bind="imageProps"
+      :aria-hidden="imgAriaHidden"
       @load="handleImageLoad"
       @error="handleImageError"
     />
